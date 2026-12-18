@@ -1,5 +1,11 @@
 # Testing an AI lead router before it ships
 
+**[Results one-pager (PDF)](docs/results_one_pager.pdf)** · [PRD](docs/PRD_inbound_lead_routing.md) · [Deployment memo](docs/deployment_memo.md) · [Essay: AI agents are only as safe as the company running them](https://sebastianquadrat.com/writing/ai-agents-only-as-safe-as-the-company/)
+
+[![CI](https://github.com/smquadrat/ai-lead-router-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/smquadrat/ai-lead-router-eval/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1D4ED8.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.12-475569.svg)
+
 I built an evaluation harness in Python for an AI lead router. For each inbound lead the router
 picks a segment, queue and response time and cites the policy rule behind it. When the data can't be
 trusted it holds the lead instead. On 40 held-out leads my best version got 37 right (92.5%,
