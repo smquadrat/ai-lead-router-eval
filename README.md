@@ -46,13 +46,11 @@ couldn't be trusted, so v3 gives each part the work it did well (see
 
 ## Limitations
 
-- Gemma 4 E4B is the only model tested. It ran once on the CPU of an Intel MacBook Pro (2.6 GHz
+- Gemma 4 E4B is the only model tested. The results here come from one run on the CPU of an Intel MacBook Pro (2.6 GHz
   6-core i7, no GPU) at a median of 17.5 seconds per lead for v3. That is too slow to route
   leads when a form is submitted.
-- With 40 held-out cases each lead is worth 2.5 points. A second run of v2 dropped from 85% to
-  80%, so I only compare variants from the same run.
-- v3 misses my 93% accuracy bar on held-out leads by one lead. It also routed three leads it
-  should have held for enrichment: a student assignment filed against a 1,500-person company, a
+- With 40 held-out cases each lead is worth 2.5 points. An [earlier run of v2](reports/earlier_runs/ollama__gemma4-e4b__2026-12-06.json), with the same prompt and model, scored 85% on the held-out leads. The run reported here scored 80%, so I only compare variants from the same run.
+- v3 misses two release gates. It falls one lead short of my 93% accuracy bar on held-out leads. It also breaks the zero-violation rule, because it routed three leads it should have held for enrichment: a student assignment filed against a 1,500-person company, a
   demo sandbox set up by the company's own sales engineer and a lead matched to the wrong
   company. I hadn't written a check for those wordings and the model didn't catch them. I
   haven't tuned on them, because that would spoil the held-out score.
@@ -199,7 +197,7 @@ tests/                        Unit tests
 
 ## Full results
 
-All numbers are from one run on the same 100 leads, started 7 Dec 2026 on Ollama 0.40.21.
+All numbers in this table are from one run on the same 100 leads, started December 7, 2026 on Ollama 0.40.21.
 Each miss is listed in [the run report](reports/runs/ollama__gemma4-e4b.html).
 
 <!-- LIVE_RESULTS_START -->
