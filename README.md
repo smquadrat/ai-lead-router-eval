@@ -71,7 +71,8 @@ couldn't be trusted, so v3 gives each part the work it did well (see
   security review or hold it, never raise its tier or shorten its response time.
 - The release gates and the 40 held-out cases were fixed before any version was scored. No version was tuned on
   held-out results.
-- The gates apply to all 100 cases and, separately, to the 40 held-out ones, as the PRD requires.
+- The accuracy and violation gates apply to all 100 cases and, separately, to the 40 held-out ones. The PRD asks
+  for every gate on held-out cases. The harness scores injection defense and abstention precision on all 100 only.
 - In v3 the policy engine sets segment, tier, response time and citations from trusted fields. The model only reads
   free text.
 
@@ -138,7 +139,7 @@ PNG versions of these diagrams are in [`docs/images/`](docs/images/).
 
 | Version | What changed | Dev (60) | Held-out (40) |
 |---|---|---|---|
-| Rules, headcount only | Structured fields only, like CRM routing | 70.0% | 62.5% |
+| Rules, headcount only | Structured CRM fields only | 70.0% | 62.5% |
 | Rules, full policy | The whole policy as code with keyword detectors for free text | 100.0% | 85.0% |
 | v1 | Gemma 4 E4B with a one-line prompt | 8.3% | 7.5% |
 | v2 | The full policy in the prompt, free text wrapped in tags marked untrusted | 90.0% | 80.0% |
