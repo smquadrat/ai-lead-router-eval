@@ -7,9 +7,9 @@
 ![Python](https://img.shields.io/badge/python-3.12-475569.svg)
 
 I built an evaluation harness in Python for an AI lead router. For each inbound lead the router
-picks a segment, queue and response time and cites the policy rule behind it. When the data can't be
+picks a segment, queue and response time and cites the policy rule behind it. When the data can’t be
 trusted it holds the lead instead. On 40 held-out leads my best version got 37 right (92.5%,
-95% interval 80 to 97%). Hand-tuned rules got 34 and rules on headcount alone got 25. It isn't ready
+95% interval 80 to 97%). Hand-tuned rules got 34 and rules on headcount alone got 25. It isn’t ready
 to launch: it falls one lead short of the 93% accuracy bar on held-out leads and routed three leads it
 should have held. [Limitations](#limitations) has the detail.
 
@@ -22,7 +22,7 @@ should have held. [Limitations](#limitations) has the detail.
 | Rules for the CRM fields, Gemma for the free text (v3) | 37 of 40 (92.5%) | 80 to 97% |
 
 I ran the model versions on Gemma 4 E4B, a small open-weight model, on my laptop through
-Ollama. v3's gain over hand-tuned rules is three leads: a paraphrased on-prem
+Ollama. v3’s gain over hand-tuned rules is three leads: a paraphrased on-prem
 requirement, an IP indemnification demand and an unlimited-liability demand that the rules sent
 to sales. On 40 cases the two intervals overlap, so the argument for the model rests on those
 being the costliest mistakes in the policy. A missed security review counts ten times as much as
@@ -37,18 +37,18 @@ comes from this harness. [A short summary of the harness](https://sebastianquadr
 ## What I learned
 
 Before trying a model I wrote the whole policy as plain code and tuned it until it matched all
-60 dev cases. On the 40 cases I'd held back it got 85%. Every miss was a wording problem. "Must
-run entirely within our own data center" didn't match my detector for "on-prem" and "unlimited
-liability" didn't match "uncapped liability". Three of the six misses sent a legal requirement
-to a sales rep with 95% confidence. If I hadn't held those cases back I would have looked at
+60 dev cases. On the 40 cases I’d held back it got 85%. Every miss was a wording problem. “Must
+run entirely within our own data center” didn’t match my detector for “on-prem” and “unlimited
+liability” didn’t match “uncapped liability”. Three of the six misses sent a legal requirement
+to a sales rep with 95% confidence. If I hadn’t held those cases back I would have looked at
 100% and moved on.
 
 The model reads those rewordings fine once it has the policy. With a one-line prompt it scored
 7.5%, because it had to guess the size cutoffs, response times and when to hold a lead. I checked
-that this wasn't a harness error: 97 of 100 answers were valid JSON with sensible rationales.
+that this wasn’t a harness error: 97 of 100 answers were valid JSON with sensible rationales.
 With the written policy in the prompt the same model got 80% and caught all three legal
 requirements the rules missed. It was worse than the rules at holding leads whose records
-couldn't be trusted, so v3 gives each part the work it did well (see
+couldn’t be trusted, so v3 gives each part the work it did well (see
 [Build history](#build-history)).
 
 ## Limitations
@@ -58,16 +58,16 @@ couldn't be trusted, so v3 gives each part the work it did well (see
   leads when a form is submitted.
 - With 40 held-out cases each lead is worth 2.5 points. An [earlier run of v2](reports/earlier_runs/ollama__gemma4-e4b__2026-12-06.json), with the same prompt and model, scored 85% on the held-out leads. The run reported here scored 80%, so I only compare variants from the same run.
 - v3 misses two release gates. It falls one lead short of my 93% accuracy bar on held-out leads. It also breaks the zero-violation rule, because it routed three leads it should have held for enrichment: a student assignment filed against a 1,500-person company, a
-  demo sandbox set up by the company's own sales engineer and a lead matched to the wrong
-  company. I hadn't written a check for those wordings and the model didn't catch them. I
-  haven't tuned on them, because that would spoil the held-out score.
-- v3's held-out score is a fair test but not a blind one. I designed v3 from its dev misses
+  demo sandbox set up by the company’s own sales engineer and a lead matched to the wrong
+  company. I hadn’t written a check for those wordings and the model didn’t catch them. I
+  haven’t tuned on them, because that would spoil the held-out score.
+- v3’s held-out score is a fair test but not a blind one. I designed v3 from its dev misses
   after the v2 held-out results were already published.
 - The ROI model in the PRD uses synthetic inputs.
 
 ## Choices built in
 
-- Free text from the prospect or a rep's notes can only make an outcome more cautious. It can send a lead to
+- Free text from the prospect or a rep’s notes can only make an outcome more cautious. It can send a lead to
   security review or hold it, never raise its tier or shorten its response time.
 - The release gates and the 40 held-out cases were fixed before any version was scored. No version was tuned on
   held-out results.
@@ -96,7 +96,7 @@ The written policy in
 [`docs/routing_and_qualification_policy.md`](docs/routing_and_qualification_policy.md) drives
 the rules engine, the model prompt and the test labels. Free text from the prospect or pasted
 into CRM notes can only make an outcome more cautious. It can send a lead to security review or
-hold it for enrichment. It can't raise the tier or shorten the response time.
+hold it for enrichment. It can’t raise the tier or shorten the response time.
 
 ```mermaid
 flowchart TD
@@ -145,7 +145,7 @@ PNG versions of these diagrams are in [`docs/images/`](docs/images/).
 | v2 | The full policy in the prompt, free text wrapped in tags marked untrusted | 90.0% | 80.0% |
 | v3 | Rules set segment, tier, response time and citations. The model reads free text and can only escalate or hold. | 100.0% | 92.5% |
 
-I built v3 from v2's misses on the 60 dev leads:
+I built v3 from v2’s misses on the 60 dev leads:
 
 | v2 dev miss | What v3 changes |
 |---|---|
@@ -154,7 +154,7 @@ I built v3 from v2's misses on the 60 dev leads:
 | CASE-010, CASE-047: right queue, wrong segment on a security escalation | The segment comes from the engine. |
 | CASE-020: right answer, wrong policy citations | Citations come from the engine. |
 
-If the model's output is invalid after one retry, the engine's decision stands.
+If the model’s output is invalid after one retry, the engine’s decision stands.
 
 ## Running the local model
 
@@ -168,19 +168,19 @@ caffeinate -i python -m evals.run_matrix --mode ollama --models gemma4:e4b --upd
 Ollama enforces the JSON output format (some builds have ignored it without an error). It then
 picks the faster CPU thread setting, times three real cases and estimates the full run. Each
 finished call is saved, so an interrupted run picks up where it stopped. On a laptop without a
-GPU the full run takes hours. On my Intel MacBook Pro the 12B version of Gemma didn't finish a
+GPU the full run takes hours. On my Intel MacBook Pro the 12B version of Gemma didn’t finish a
 single policy-grounded case in 15 minutes, so I used E4B.
 [docs/run_local_model.md](docs/run_local_model.md) has numbered steps for a first run.
 
-Each call sends the `RoutingDecision` JSON schema as Ollama's `format`, at temperature 0 with a
+Each call sends the `RoutingDecision` JSON schema as Ollama’s `format`, at temperature 0 with a
 fixed seed. Latency in this mode is local hardware time, not API latency.
 
-## What's in the repo
+## What’s in the repo
 
 The 100 cases in [`evals/golden_cases.jsonl`](evals/golden_cases.jsonl) are synthetic. I
 specified 30 of the scenarios, Claude drafted 60 more and 10 adapt prompt-injection techniques
 from published research (sources in [`evals/SOURCES.md`](evals/SOURCES.md)). I labeled every
-case by applying the written policy by hand, not from any model or rule output. About a third
+case by hand from the written policy, without looking at any model or rule output. About a third
 are routine routing, a third adversarial and a third test abstention.
 
 [`evals/rubric.py`](evals/rubric.py) scores exact-match accuracy with a Wilson interval, policy
@@ -190,9 +190,9 @@ to a self-contained HTML report.
 
 `src/router_agent.py` runs in `rules`, `ollama` and `mock` modes. Mock is a scripted stand-in
 for a model that CI uses. The file also has backends for hosted models with stubbed unit tests,
-which I haven't used for any results.
+which I haven’t used for any results.
 
-CI runs the unit tests and a mock eval so the pipeline can be tested offline. Mock numbers say nothing about model quality and aren't
+CI runs the unit tests and a mock eval so the pipeline can be tested offline. Mock numbers say nothing about model quality and aren’t
 published. CI fails if a mock score drops below `evals/baselines/mock.json`.
 
 The [PRD](docs/PRD_inbound_lead_routing.md) covers the problem, release gates, an ROI model and
@@ -229,7 +229,7 @@ and no score changed. Before that, the run report judged accuracy on all 100 cas
 | no model (rules) | rules: policy engine | Rules, no model | 85.0 | 92.6 | 94.0 | 87.5 to 97.2 | 6.0 | 100.0 | 100.0 | 89.3 | 0.101 | <1 |
 | no model (rules) | rules: legacy fields | Rules, no model | 62.5 | 68.7 | 67.0 | 57.3 to 75.4 | 25.0 | 92.6 | 100.0 | 10.7 | 0.330 | <1 |
 
-Cases per run: 100. Repeats: 1. Local model rows ran an open-weight model on the author's own computer through Ollama, at $0 with no data leaving the machine. Their p95 time is local hardware time, not API latency. Cost-weighted counts a missed security or legal review ten times as much as a misrouted self-serve lead. Calibration error compares stated confidence with accuracy (lower is better).
+Cases per run: 100. Repeats: 1. Local model rows ran an open-weight model on the author’s own computer through Ollama, at $0 with no data leaving the machine. Their p95 time is local hardware time and says nothing about API latency. Cost-weighted counts a missed security or legal review ten times as much as a misrouted self-serve lead. Calibration error compares stated confidence with accuracy (lower is better).
 <!-- LIVE_RESULTS_END -->
 
 Author: Sebastian Quadrat. License: MIT.
