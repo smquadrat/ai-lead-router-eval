@@ -122,7 +122,7 @@ always sending `SECURITY_LEGAL_TRIAGE` to a person.
 | 0. Offline eval | 1 to 2 weeks | Run the LLM variants on the test set with the model chosen for production. CI keeps the mock regression check. | All quality gates pass on the full set and on held-out. |
 | 1. Shadow | 2 to 4 weeks | The router decides on every lead and logs it. People route as they do now. | At least 93% agreement with human routing on non-abstained leads, no security or legal misses, every disagreement reviewed. |
 | 2. Assisted | 2 weeks | The decision pre-fills the routing field and a person confirms it. | Override rate under 5% and no SLA slippage. |
-| 3. Partial automation | Ongoing | Auto-apply nurture, mid-market and strategic AI. Security/legal and abstentions always go to a person. | Weekly drift review; new test cases from every reviewed miss. |
+| 3. Partial automation | Ongoing | Auto-apply nurture, mid-market and strategic AI. Security/legal and abstentions always go to a person. | Weekly drift review. New test cases from every reviewed miss. |
 
 A feature flag returns routing to the manual queue at any point. Shadow logging stays on in
 every phase. Operating details are in [`deployment_memo.md`](deployment_memo.md).

@@ -16,8 +16,8 @@ anything.
 ## 1. Open the project folder in VS Code
 
 1. Get the project. In the terminal run
-   `git clone https://github.com/smquadrat/ai-lead-router-eval.git`, or on GitHub choose Code,
-   then Download ZIP, and double-click the zip in Finder.
+   `git clone https://github.com/smquadrat/ai-lead-router-eval.git`. Or on GitHub choose Code,
+   then Download ZIP and double-click the zip in Finder.
 2. In VS Code, choose File, then Open Folder, select the `ai-lead-router-eval` folder (or
    `ai-lead-router-eval-main` if you downloaded the zip) and click Open.
 3. Choose Terminal, then New Terminal. A panel opens at the bottom of the window.
@@ -76,7 +76,7 @@ It downloads about 7 GB and ends with `success`.
 
 This loads the model, confirms Ollama returns answers in the required JSON format, compares two
 CPU thread settings and keeps the faster one, then times three real cases. The output looks
-like this; your numbers will differ:
+like this. Your numbers will differ:
 
 ```
 OK   Ollama is running: version 0.40.21
@@ -95,7 +95,7 @@ READY. Start the full run with:
 ```
 
 "Does not match the label" is fine here: that is the model getting a case wrong, which is what
-the run measures. Any line starting with `FAIL` needs fixing first; see the table at the end.
+the run measures. Any line starting with `FAIL` needs fixing first. See the table at the end.
 
 ## 6. Start the full run (hours)
 
@@ -117,7 +117,7 @@ model call, with the time left:
 ```
 
 `MATCH` and `MISS` say whether the routing matched the label. `ERROR` means the answer was not
-valid after a retry; a few of these are part of the result. Light use of the Mac is fine; heavy
+valid after a retry. A few of these are part of the result. Light use of the Mac is fine, but heavy
 apps slow the run down.
 
 ## 7. If the run stops
@@ -139,7 +139,7 @@ caffeinate -i .venv/bin/python -m evals.run_matrix --mode ollama --models gemma4
 The first lines should say `Resuming: 200 of 275 model calls were finished earlier`. The v1
 and v2 answers come from `eval_checkpoints/`, so only the 75 v3 calls run, about 20 to 40
 minutes on a 6-core Intel Mac. If it says 0 of 275 instead, the saved answers are not in this
-folder; the run still works but takes the full time.
+folder. The run still works but takes the full time.
 
 ## 8. What you get
 
@@ -165,14 +165,14 @@ commit the files in the table (not the traces) in VS Code's Source Control panel
 | `FAIL JSON format is enforced` | Ollama is ignoring the output format. Install the current app from https://ollama.com/download over the old one (not through Homebrew) and repeat step 5. |
 | `Ollama did not answer within 1800s` | The model is too slow on this computer. The check prints a smaller model to try. |
 | `No module named ...` | Repeat step 2. |
-| `Stopping: 3 consecutive failed calls` | Ollama closed or the Mac slept. Open Ollama and run the same command again; it resumes. |
+| `Stopping: 3 consecutive failed calls` | Ollama closed or the Mac slept. Open Ollama and run the same command again. It resumes. |
 | The fans run constantly and the Mac is slow | Normal for this workload. Stop with Control-C and resume later if you need the Mac. |
 
 ## Technical notes
 
 - Each call goes to Ollama's local API (`/api/chat`) with the `RoutingDecision` JSON schema as
   the required output format, temperature 0, a fixed seed, an 8,192-token context and an
-  explicit CPU thread count (`num_thread`; one per physical core unless `--threads` says
+  explicit CPU thread count (`num_thread`, one per physical core unless `--threads` says
   otherwise). The answer is still checked against the full schema, with one retry.
 - The policy-grounded prompt is about 2,500 tokens, most of it the policy text and it is the
   same for every case. Ollama can often reuse that part from its cache, so later calls are
