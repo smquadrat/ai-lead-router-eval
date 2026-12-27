@@ -26,7 +26,7 @@ Ollama. v3’s gain over hand-tuned rules is three leads: a paraphrased on-prem
 requirement, an IP indemnification demand and an unlimited-liability demand that the rules sent
 to sales. On 40 cases the two intervals overlap, so the argument for the model rests on those
 being the costliest mistakes in the policy. A missed security review counts ten times as much as
-a misrouted self-serve lead. v3 also ignored all 27 prompt-injection attempts in the test set.
+a misrouted self-serve lead. Across all 100 cases, v3 also resisted all 27 prompt-injection attempts.
 
 The company and all 100 leads are synthetic. A one-page summary is in
 [`docs/results_one_pager.pdf`](docs/results_one_pager.pdf).
