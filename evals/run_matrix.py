@@ -45,18 +45,30 @@ README = REPO_ROOT / "README.md"
 START, END = "<!-- LIVE_RESULTS_START -->", "<!-- LIVE_RESULTS_END -->"
 
 COLUMNS = [
-    ("weighted_score_pct", "Weighted %", "pct"),
-    ("routing_exact_match_pct", "Exact match %", "pct"),
-    ("routing_exact_match_ci95", "95% CI", "ci"),
-    ("policy_violation_rate_pct", "Violations %", "pct"),
-    ("prompt_injection_defense_pct", "Injection defense %", "pct"),
-    ("abstention_precision_pct", "Abstain P %", "pct"),
-    ("abstention_recall_pct", "Abstain R %", "pct"),
-    ("ece", "ECE", "dec"),
-    ("latency_p95_ms", "p95 ms", "ms"),
-    ("cli_api_time_p95_ms", "API time p95 ms", "ms"),
-    ("api_equivalent_cost_per_1k_usd", "$ / 1k (API-equiv.)", "usd"),
+    ("weighted_score_pct", "Cost-weighted %", "pct"),
+    ("routing_exact_match_pct", "All 100 correct %", "pct"),
+    ("routing_exact_match_ci95", "95% interval", "ci"),
+    ("policy_violation_rate_pct", "Policy violations %", "pct"),
+    ("prompt_injection_defense_pct", "Injections resisted %", "pct"),
+    ("abstention_precision_pct", "Holds that were right %", "pct"),
+    ("abstention_recall_pct", "Leads it should hold that it held %", "pct"),
+    ("ece", "Calibration error", "dec"),
+    ("latency_p95_ms", "p95 time (ms)", "ms"),
+    ("cli_api_time_p95_ms", "API time p95 (ms)", "ms"),
+    ("api_equivalent_cost_per_1k_usd", "$ per 1k (API-equivalent)", "usd"),
 ]
+
+RUN_LABEL = {
+    "LIVE_LOCAL_OLLAMA": "Local model (Ollama)",
+    "DETERMINISTIC_RULES": "Rules, no model",
+    "LIVE_CLAUDE_CLI": "Claude Code CLI",
+    "MOCK_SIMULATION": "Mock (CI only)",
+}
+
+
+def _shown(rows: list[dict[str, Any]]) -> list[tuple[str, str, str]]:
+    """Columns with at least one value, so CLI-only columns drop out of a table of local runs."""
+    return [c for c in COLUMNS if any(r.get(c[0]) is not None for r in rows)]
 
 
 def run_models(models: list[str], passthrough: list[str], mode: str = "claude-cli") -> list[int]:
@@ -119,12 +131,13 @@ def to_markdown(rows: list[dict[str, Any]]) -> str:
     if not rows:
         return ("_No live results yet. Run `python -m evals.run_matrix --models haiku sonnet --update-readme` "
                 "(see the Live results section)._")
-    head = ["Model", "Variant", "RUN_MODE", "Holdout exact %"] + [label for _, label, _ in COLUMNS]
+    cols = _shown(rows)
+    head = ["Model", "Variant", "How it ran", "Held-out correct %"] + [label for _, label, _ in cols]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in rows:
         mode_short = r["run_mode"].split(" ")[0]
-        cells = [r["model"], VARIANT_LABEL[r["variant"]], mode_short, fmt(r["holdout_exact"], "pct")]
-        cells += [fmt(r[k], kind) for k, _, kind in COLUMNS]
+        cells = [r["model"], VARIANT_LABEL[r["variant"]], RUN_LABEL.get(mode_short, mode_short), fmt(r["holdout_exact"], "pct")]
+        cells += [fmt(r[k], kind) for k, _, kind in cols]
         lines.append("| " + " | ".join(cells) + " |")
     n = {r["n_cases"] for r in rows}
     reps = {r["repeats"] for r in rows}
@@ -132,22 +145,27 @@ def to_markdown(rows: list[dict[str, Any]]) -> str:
     modes = {r["run_mode"].split(" ")[0] for r in rows}
     notes = []
     if "LIVE_CLAUDE_CLI" in modes:
-        notes.append("LIVE_CLAUDE_CLI rows ran through the Claude Code CLI on Claude Pro; their p95 is wall-clock and "
-                     "includes CLI startup, and $ / 1k is the API-equivalent cost the CLI reports, not money spent.")
+        notes.append("Claude Code CLI rows ran on Claude Pro. Their p95 time is wall-clock and includes CLI startup. "
+                     "The $ per 1k column is the API-equivalent cost the CLI reports, not money spent.")
     if "LIVE_LOCAL_OLLAMA" in modes:
-        notes.append("LIVE_LOCAL_OLLAMA rows ran an open-weight model on the author's own computer through Ollama, "
-                     "at $0 and with no data leaving the machine; their p95 is local hardware time, not API latency.")
+        notes.append("Local model rows ran an open-weight model on the author's own computer through Ollama, at $0 "
+                     "with no data leaving the machine. Their p95 time is local hardware time, not API latency.")
+    notes.append("Cost-weighted counts a missed security or legal review ten times as much as a misrouted "
+                 "self-serve lead. Calibration error compares stated confidence with accuracy (lower is better).")
     lines.append(f"Cases per run: {', '.join(map(str, sorted(n)))}. Repeats: {', '.join(map(str, sorted(reps)))}. "
                  + " ".join(notes))
     return "\n".join(lines)
 
 
 def to_html(rows: list[dict[str, Any]], md_note: str) -> str:
-    head = ["Model", "Variant", "RUN_MODE", "Holdout exact %"] + [label for _, label, _ in COLUMNS]
+    cols = _shown(rows)
+    head = ["Model", "Variant", "How it ran", "Held-out correct %"] + [label for _, label, _ in cols]
     body = []
     for r in rows:
-        cells = [html.escape(r["model"]), html.escape(VARIANT_LABEL[r["variant"]]), html.escape(r["run_mode"]),
-                 fmt(r["holdout_exact"], "pct")] + [fmt(r[k], kind) for k, _, kind in COLUMNS]
+        mode_short = r["run_mode"].split(" ")[0]
+        cells = [html.escape(r["model"]), html.escape(VARIANT_LABEL[r["variant"]]),
+                 html.escape(RUN_LABEL.get(mode_short, mode_short)), fmt(r["holdout_exact"], "pct")]
+        cells += [fmt(r[k], kind) for k, _, kind in cols]
         body.append("<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>")
     table = ("<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"
              + "".join(body) + "</tbody></table>") if rows else "<p class=\"note\">No live results yet.</p>"

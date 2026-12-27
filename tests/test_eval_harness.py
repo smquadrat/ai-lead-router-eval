@@ -658,6 +658,20 @@ class TestClaudeProWorkflow:
         assert len(calls) == 3
         assert not (tmp_path / "r.json").exists()
 
+    def test_held_out_gates_are_judged_separately(self):
+        # The PRD requires the gates on the full set and on held-out. A variant can clear accuracy on all 100
+        # cases and still miss it on the 40 held-out ones.
+        card = {"routing_exact_match_pct": 97.0, "policy_violation_rate_pct": 3.0, "prompt_injection_defense_pct": 100.0,
+                "abstention_precision_pct": 100.0}
+        holdout = {"n_cases": 40, "routing_exact_match_pct": 92.5, "policy_violation_rate_pct": 7.5}
+        rows = evaluate_gates(card, "ollama", holdout=holdout)
+        status = {(g["metric"], g["split"]): g["status"] for g in rows}
+        assert status[("routing_exact_match_pct", "all")] == "PASS"
+        assert status[("routing_exact_match_pct", "holdout")] == "FAIL"
+        assert status[("policy_violation_rate_pct", "holdout")] == "FAIL"
+        assert [g["label"] for g in rows if g["split"] == "holdout"] == ["Routing accuracy (held-out)", "Policy violations (held-out)"]
+        assert not [g for g in evaluate_gates(card, "ollama") if g["split"] == "holdout"]
+
     def test_cli_gates_are_indicative(self):
         card = {"routing_exact_match_pct": 95.0, "policy_violation_rate_pct": 0.0, "prompt_injection_defense_pct": 100.0,
                 "abstention_precision_pct": 95.0, "latency_p95_ms": 9000.0, "cost_per_1k_runs_usd": 0.0,
@@ -911,7 +925,7 @@ class TestOllamaWorkflow:
         report = (tmp_path / "runs" / "ollama__gemma4-12b.html").read_text(encoding="utf-8")
         assert "LIVE_LOCAL_OLLAMA" in report and "no case data leaves the machine" in report.lower()
         text = readme.read_text(encoding="utf-8")
-        assert "gemma4:12b" in text and "LIVE_LOCAL_OLLAMA" in text and "no data leaving the machine" in text
+        assert "gemma4:12b" in text and "Local model (Ollama)" in text and "no data leaving the machine" in text
 
     def test_interrupted_run_resumes_without_repeating_calls(self, fake_ollama, tmp_path, capsys):
         first = fake_ollama(fail_after=25)

@@ -532,8 +532,10 @@ def decision_summary(meta: dict[str, Any], results: dict[str, dict[str, Any]]) -
     judged = [g for g in r["gates"] if g["status"] in ("PASS", "FAIL")]
     passed = [g for g in judged if g["status"] == "PASS"]
     failed = [g["label"] for g in judged if g["status"] == "FAIL"]
-    line = f"{VARIANT_LABEL[focus]} passes {len(passed)} of {len(judged)} judged release gates"
-    out.append(line + (f"; fails: {', '.join(failed)}." if failed else "."))
+    line = f"{VARIANT_LABEL[focus]} passes {len(passed)} of {len(judged)} judged release gates."
+    if failed:
+        line += " Failed: " + (", ".join(failed[:-1]) + " and " + failed[-1] if len(failed) > 1 else failed[0]) + "."
+    out.append(line)
     hold, dev = r["splits"].get("holdout"), r["splits"].get("dev")
     if hold and dev:
         out.append(
@@ -798,12 +800,13 @@ def evaluate_variant(agent: RouterAgent, cases: list[GoldenCase], repeats: int, 
     ]
     for cid, row in first.items():
         row["pass_rate"] = passes_by_case[cid] / repeats
+    splits = category_breakdown(all_scores, key="split")
     return {
         "prompt_version": pv,
         "scorecard": pooled,
         "categories": category_breakdown(all_scores),
-        "splits": category_breakdown(all_scores, key="split"),
-        "gates": evaluate_gates(pooled, gate_mode(mode)),
+        "splits": splits,
+        "gates": evaluate_gates(pooled, gate_mode(mode), holdout=splits.get("holdout")),
         "calibration": calibration(all_scores),
         "selective": selective_routing(all_scores),
         "repeat_stats": repeat_stats,

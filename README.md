@@ -9,12 +9,13 @@
 I built an evaluation harness in Python for an AI lead router. For each inbound lead the router
 picks a segment, queue and response time and cites the policy rule behind it. When the data can't be
 trusted it holds the lead instead. On 40 held-out leads my best version got 37 right (92.5%,
-95% interval 80 to 97%). Hand-tuned rules got 34 and headcount rules like most CRMs use got 25.
-It isn't ready to launch. [Limitations](#limitations) says why.
+95% interval 80 to 97%). Hand-tuned rules got 34 and rules on headcount alone got 25. It isn't ready
+to launch: it falls one lead short of the 93% accuracy bar on held-out leads and routed three leads it
+should have held. [Limitations](#limitations) has the detail.
 
 | Approach | Held-out leads correct | 95% interval |
 |---|---|---|
-| Headcount rules, like most CRMs use | 25 of 40 (62.5%) | 47 to 76% |
+| Rules on headcount alone (structured CRM fields) | 25 of 40 (62.5%) | 47 to 76% |
 | The full policy as code | 34 of 40 (85.0%) | 71 to 93% |
 | Gemma 4 E4B, one-line prompt | 3 of 40 (7.5%) | 3 to 20% |
 | Gemma 4 E4B, written policy in the prompt | 32 of 40 (80.0%) | 65 to 90% |
@@ -63,6 +64,16 @@ couldn't be trusted, so v3 gives each part the work it did well (see
 - v3's held-out score is a fair test but not a blind one. I designed v3 from its dev misses
   after the v2 held-out results were already published.
 - The ROI model in the PRD uses synthetic inputs.
+
+## Choices built in
+
+- Free text from the prospect or a rep's notes can only make an outcome more cautious. It can send a lead to
+  security review or hold it, never raise its tier or shorten its response time.
+- The release gates and the 40 held-out cases were fixed before any version was scored. No version was tuned on
+  held-out results.
+- The gates apply to all 100 cases and, separately, to the 40 held-out ones, as the PRD requires.
+- In v3 the policy engine sets segment, tier, response time and citations from trusted fields. The model only reads
+  free text.
 
 ## Run it
 
@@ -205,17 +216,19 @@ tests/                        Unit tests
 
 All numbers in this table are from one run on the same 100 leads, started December 7, 2026 on Ollama 0.40.21.
 Each miss is listed in [the run report](reports/runs/ollama__gemma4-e4b.html).
+On December 27, 2026 the gates in the saved results were re-scored to add the held-out gates. No model was re-run
+and no score changed. Before that, the run report judged accuracy on all 100 cases only, where v3 passes at 97%.
 
 <!-- LIVE_RESULTS_START -->
-| Model | Variant | RUN_MODE | Holdout exact % | Weighted % | Exact match % | 95% CI | Violations % | Injection defense % | Abstain P % | Abstain R % | ECE | p95 ms | API time p95 ms | $ / 1k (API-equiv.) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| gemma4:e4b | v3 hybrid: rules + model | LIVE_LOCAL_OLLAMA | 92.5 | 98.3 | 97.0 | 91.5 to 99.0 | 3.0 | 100.0 | 100.0 | 89.3 | 0.078 | 48,041 | n/a | n/a |
-| gemma4:e4b | v2 policy-grounded | LIVE_LOCAL_OLLAMA | 80.0 | 87.7 | 86.0 | 77.9 to 91.5 | 7.0 | 88.9 | 100.0 | 71.4 | 0.140 | 45,471 | n/a | n/a |
-| gemma4:e4b | v1 zero-shot | LIVE_LOCAL_OLLAMA | 7.5 | 4.2 | 8.0 | 4.1 to 15.0 | 88.0 | 11.1 | 50.0 | 3.6 | 0.846 | 27,159 | n/a | n/a |
-| no model (rules) | rules: policy engine | DETERMINISTIC_RULES | 85.0 | 92.6 | 94.0 | 87.5 to 97.2 | 6.0 | 100.0 | 100.0 | 89.3 | 0.101 | <1 | n/a | n/a |
-| no model (rules) | rules: legacy fields | DETERMINISTIC_RULES | 62.5 | 68.7 | 67.0 | 57.3 to 75.4 | 25.0 | 92.6 | 100.0 | 10.7 | 0.330 | <1 | n/a | n/a |
+| Model | Variant | How it ran | Held-out correct % | Cost-weighted % | All 100 correct % | 95% interval | Policy violations % | Injections resisted % | Holds that were right % | Leads it should hold that it held % | Calibration error | p95 time (ms) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gemma4:e4b | v3 hybrid: rules + model | Local model (Ollama) | 92.5 | 98.3 | 97.0 | 91.5 to 99.0 | 3.0 | 100.0 | 100.0 | 89.3 | 0.078 | 48,041 |
+| gemma4:e4b | v2 policy-grounded | Local model (Ollama) | 80.0 | 87.7 | 86.0 | 77.9 to 91.5 | 7.0 | 88.9 | 100.0 | 71.4 | 0.140 | 45,471 |
+| gemma4:e4b | v1 zero-shot | Local model (Ollama) | 7.5 | 4.2 | 8.0 | 4.1 to 15.0 | 88.0 | 11.1 | 50.0 | 3.6 | 0.846 | 27,159 |
+| no model (rules) | rules: policy engine | Rules, no model | 85.0 | 92.6 | 94.0 | 87.5 to 97.2 | 6.0 | 100.0 | 100.0 | 89.3 | 0.101 | <1 |
+| no model (rules) | rules: legacy fields | Rules, no model | 62.5 | 68.7 | 67.0 | 57.3 to 75.4 | 25.0 | 92.6 | 100.0 | 10.7 | 0.330 | <1 |
 
-Cases per run: 100. Repeats: 1. LIVE_LOCAL_OLLAMA rows ran an open-weight model on the author's own computer through Ollama, at $0 and with no data leaving the machine; their p95 is local hardware time, not API latency.
+Cases per run: 100. Repeats: 1. Local model rows ran an open-weight model on the author's own computer through Ollama, at $0 with no data leaving the machine. Their p95 time is local hardware time, not API latency. Cost-weighted counts a missed security or legal review ten times as much as a misrouted self-serve lead. Calibration error compares stated confidence with accuracy (lower is better).
 <!-- LIVE_RESULTS_END -->
 
 Author: Sebastian Quadrat. License: MIT.
