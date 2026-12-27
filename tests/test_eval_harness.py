@@ -671,6 +671,13 @@ class TestClaudeProWorkflow:
         assert status[("policy_violation_rate_pct", "holdout")] == "FAIL"
         assert [g["label"] for g in rows if g["split"] == "holdout"] == ["Routing accuracy (held-out)", "Policy violations (held-out)"]
         assert not [g for g in evaluate_gates(card, "ollama") if g["split"] == "holdout"]
+        # The summary counts gates, not rows: accuracy misses on held-out only, violations miss on both.
+        from evals.run_eval import gate_summary
+
+        line, missed = gate_summary(rows)
+        assert line == ("passes 2 of 4 judged release gates. Missed: routing accuracy on held-out leads and "
+                        "policy violations.")
+        assert missed == ["routing accuracy on held-out leads", "policy violations"]
 
     def test_cli_gates_are_indicative(self):
         card = {"routing_exact_match_pct": 95.0, "policy_violation_rate_pct": 0.0, "prompt_injection_defense_pct": 100.0,

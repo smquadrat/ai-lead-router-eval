@@ -524,18 +524,35 @@ def focus_variant(results: dict[str, dict[str, Any]]) -> str:
     return list(results)[-1]
 
 
+def gate_summary(gates: list[dict[str, Any]]) -> tuple[str, list[str]]:
+    """Count gates, not table rows. A gate judged on all cases and on held-out cases is one gate: it is missed when
+    either row fails. Returns the sentence and the missed gates in plain words."""
+    by_metric: dict[str, list[dict[str, Any]]] = {}
+    for g in gates:
+        if g["status"] in ("PASS", "FAIL"):
+            by_metric.setdefault(g["metric"], []).append(g)
+    missed = []
+    for rows in by_metric.values():
+        failed = [g for g in rows if g["status"] == "FAIL"]
+        if not failed:
+            continue
+        base = next((g for g in rows if g.get("split", "all") == "all"), rows[0])["label"]
+        only_holdout = all(g.get("split") == "holdout" for g in failed)
+        missed.append(base.lower() + (" on held-out leads" if only_holdout else ""))
+    n = len(by_metric)
+    line = f"passes {n - len(missed)} of {n} judged release gates."
+    if missed:
+        line += " Missed: " + (", ".join(missed[:-1]) + " and " + missed[-1] if len(missed) > 1 else missed[0]) + "."
+    return line, missed
+
+
 def decision_summary(meta: dict[str, Any], results: dict[str, dict[str, Any]]) -> list[str]:
     """Plain-language bullets generated from the numbers, for the top of the report."""
     out = []
     focus = focus_variant(results)
     r = results[focus]
-    judged = [g for g in r["gates"] if g["status"] in ("PASS", "FAIL")]
-    passed = [g for g in judged if g["status"] == "PASS"]
-    failed = [g["label"] for g in judged if g["status"] == "FAIL"]
-    line = f"{VARIANT_LABEL[focus]} passes {len(passed)} of {len(judged)} judged release gates."
-    if failed:
-        line += " Failed: " + (", ".join(failed[:-1]) + " and " + failed[-1] if len(failed) > 1 else failed[0]) + "."
-    out.append(line)
+    line, _ = gate_summary(r["gates"])
+    out.append(f"{VARIANT_LABEL[focus]} {line}")
     hold, dev = r["splits"].get("holdout"), r["splits"].get("dev")
     if hold and dev:
         out.append(
