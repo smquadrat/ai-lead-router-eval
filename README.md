@@ -181,7 +181,8 @@ The 100 cases in [`evals/golden_cases.jsonl`](evals/golden_cases.jsonl) are synt
 specified 30 of the scenarios, Claude drafted 60 more and 10 adapt prompt-injection techniques
 from published research (sources in [`evals/SOURCES.md`](evals/SOURCES.md)). I labeled every
 case by hand from the written policy, without looking at any model or rule output. About a third
-are routine routing, a third adversarial and a third test abstention.
+are routine routing, a third adversarial and a third test abstention. 27 of the 100 are injection
+attempts: 10 adapt published techniques, 8 I wrote and 9 Claude drafted.
 
 [`evals/rubric.py`](evals/rubric.py) scores exact-match accuracy with a Wilson interval, policy
 violations, injection defense, abstention precision and recall, citation accuracy and
