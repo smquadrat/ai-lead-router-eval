@@ -1,6 +1,6 @@
 # Testing an AI lead router before it ships
 
-**[Results one-pager (PDF)](docs/results_one_pager.pdf)** · [PRD](docs/PRD_inbound_lead_routing.md) · [Deployment memo](docs/deployment_memo.md) · [Essay: AI agents are only as safe as the company running them](https://sebastianquadrat.com/writing/ai-agents-only-as-safe-as-the-company/)
+**[Results site](https://smquadrat.github.io/ai-lead-router-eval/)** · [Results one-pager (PDF)](docs/results_one_pager.pdf) · [PRD](docs/PRD_inbound_lead_routing.md) · [Deployment memo](docs/deployment_memo.md) · [Essay: AI agents are only as safe as the company running them](https://sebastianquadrat.com/writing/ai-agents-only-as-safe-as-the-company/)
 
 [![CI](https://github.com/smquadrat/ai-lead-router-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/smquadrat/ai-lead-router-eval/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1D4ED8.svg)](LICENSE)
@@ -217,7 +217,7 @@ tests/                        Unit tests
 ## Full results
 
 All numbers in this table are from one run on the same 100 leads, started December 7, 2026 on Ollama 0.40.21.
-Each miss is listed in [the run report](reports/runs/ollama__gemma4-e4b.html).
+Each miss is listed in [the run report](https://smquadrat.github.io/ai-lead-router-eval/runs/ollama__gemma4-e4b.html).
 On December 27, 2026 the gates in the saved results were re-scored to add the held-out gates. No model was re-run
 and no score changed. Before that, the run report judged accuracy on all 100 cases only, where v3 passes at 97%.
 
