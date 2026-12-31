@@ -82,5 +82,5 @@ gates, measured on the production path.
 
 ## Rollback
 
-A feature flag sends all routing back to the manual queue. We would flip it for any confirmed
-injection, any security/legal misroute or agreement below 85% two days in a row.
+A feature flag sends all routing back to the manual queue. We would flip it for any injection
+confirmed to have changed a decision, any security/legal misroute or agreement below 85% two days in a row.

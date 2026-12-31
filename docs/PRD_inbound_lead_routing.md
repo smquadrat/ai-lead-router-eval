@@ -30,8 +30,8 @@ written by people outside the company and some of it will try to tell the model 
 
 RevOps owns the routing rules and works the enrichment queue. The SDR and AE pods (mid-market,
 enterprise, strategic AI) receive routed leads. Security and Legal triage receive leads that
-ask for custom DPAs, on-prem or air-gapped deployment or non-standard indemnity terms. GTM
-Strategy and Operations owns the policy, the test cases and the decision to ship.
+ask for custom DPAs, on-prem, air-gapped or customer-managed VPC deployment, non-standard
+indemnity terms or uncapped liability. GTM Strategy and Operations owns the policy, the test cases and the decision to ship.
 
 ## Scope
 
